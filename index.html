@@ -78,6 +78,7 @@
 
   /* ── HERO ── */
   .hero {
+    flex-shrink: 0;
     width: 100%; max-width: 760px;
     text-align: center;
     padding: calc(env(safe-area-inset-top, 0px) + 2.5rem) max(16px, env(safe-area-inset-left, 0px)) 2.5rem;
@@ -404,12 +405,6 @@
   <div class="hero-sub" id="hero-sub">–</div>
 </div>
 
-<!-- Schicht-Banner -->
-<div class="schicht-banner frei" id="schicht-banner">
-  <div class="schicht-left">Schicht heute (Gruppe 3)</div>
-  <div class="schicht-badge" id="schicht-badge">–</div>
-</div>
-
 <!-- Kacheln Reihe 1: Kalender / Arbeit / Stunden -->
 <div class="tiles" style="margin-bottom:1rem">
   <div class="tile t-blue">
@@ -482,10 +477,13 @@
 
 <!-- Therapy-Stunde -->
 <div id="therapy-block" hidden style="width:100%;max-width:760px;background:#4a4a4a;border-radius:14px;padding:1.2rem 1.6rem;margin-bottom:1rem;text-align:center;">
-  <div style="font-size:1.5rem;font-weight:800;color:#ffffff;letter-spacing:0.05em;">Therapy-Stunde</div>
-  <div style="font-size:0.9rem;color:#ddd;margin-top:0.3rem;" id="therapy-datum">Stand: – · Spätschicht-Besprechung</div>
+  <div style="font-size:1.5rem;font-weight:800;color:#ffffff;letter-spacing:0.05em;">Heute hab ich Therapy-Stunde</div>
+  <div style="font-size:0.9rem;color:#ddd;margin-top:0.3rem;" id="therapy-datum">Stand: –</div>
 </div>
 
+<div style="width:100%;max-width:760px;text-align:center;margin-bottom:1rem;">
+  <a href="bild.html" style="display:inline-block;padding:0.7rem 2rem;background:linear-gradient(90deg,#b8872a,#f0c840,#b8872a);color:#1e2b18;font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:800;border-radius:999px;text-decoration:none;letter-spacing:0.08em;box-shadow:0 0 16px rgba(240,200,64,0.4);transition:box-shadow 0.3s;" onmouseover="this.style.boxShadow='0 0 32px rgba(240,200,64,0.8)'" onmouseout="this.style.boxShadow='0 0 16px rgba(240,200,64,0.4)'">⛔ Hier nicht klicken</a>
+</div>
 <footer id="footer-datum"></footer>
 
 <script>
@@ -528,9 +526,9 @@
     }
 
     const heute = new Date(); heute.setHours(0,0,0,0);
-    const morgen = new Date(heute); morgen.setDate(morgen.getDate()+1);
     const kalTage    = Math.ceil((RENTE - now) / 86400000);
-    const arbeitstage = arbeitstageZaehlen(morgen, RENTE);
+    // Arbeitstage: ab heute (inkl.) bis Rente
+    const arbeitstage = arbeitstageZaehlen(heute, RENTE);
     const stunden    = arbeitstage * 7.2;
     const minuten    = arbeitstage * 432;
     const wochen     = Math.floor(kalTage / 7);
@@ -544,7 +542,7 @@
 
     // Nacht + freie WE
     let nacht = 0, freieWE = 0, naechstesWE = null;
-    let d2 = new Date(morgen); d2.setHours(0,0,0,0);
+    let d2 = new Date(heute); d2.setHours(0,0,0,0);
     const renteD = new Date('2036-01-01'); renteD.setHours(0,0,0,0);
     while (d2 < renteD) {
       const s2 = schichtFuerDatum(d2);
@@ -558,28 +556,6 @@
       }
       d2.setDate(d2.getDate()+1);
     }
-
-    // Schicht
-    const schicht = schichtFuerDatum(heute);
-    const banner  = document.getElementById('schicht-banner');
-    const badge   = document.getElementById('schicht-badge');
-    if (!schicht) {
-      banner.className = 'schicht-banner frei';
-      badge.textContent = 'Frei 😊';
-    } else if (schicht === 'Früh') {
-      banner.className = 'schicht-banner frueh';
-      badge.textContent = '🌅 Frühschicht';
-    } else if (schicht === 'Spät') {
-      banner.className = 'schicht-banner spaet';
-      badge.textContent = '🌆 Spätschicht';
-    } else {
-      banner.className = 'schicht-banner nacht';
-      badge.textContent = '🌙 Nachtschicht';
-    }
-    // Heutiges Datum in Titel
-    const wt = ['So','Mo','Di','Mi','Do','Fr','Sa'][heute.getDay()];
-    document.querySelector('.schicht-left').textContent =
-      'Schicht heute · ' + wt + ' ' + heute.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
 
     // DOM
     const loc = n => n.toLocaleString('de-DE');
@@ -616,7 +592,7 @@
       const block = document.getElementById('therapy-block');
       block.hidden = false;
       document.getElementById('therapy-datum').textContent =
-        'Stand: ' + heute.toLocaleDateString('de-DE', {day:'2-digit', month:'long', year:'numeric'}) + ' · Spätschicht-Besprechung';
+        'Stand: ' + heute.toLocaleDateString('de-DE', {day:'2-digit', month:'long', year:'numeric'});
     }
   }
 
